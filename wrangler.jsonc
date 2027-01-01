@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lightcraft-klonow-ski",
+  "account_id": "82c809bb82b0eeaa8d0a77282865a43d",
+  // Kept equal to nuxt.config.ts compatibilityDate.
+  "compatibility_date": "2026-10-01",
+  // The site lives only on lightcraft.klonow.ski (a dashboard-attached custom domain). Without
+  // these, wrangler re-enables the *.workers.dev twin on every deploy: a second origin outside the
+  // zone's WAF rules. preview_urls covers version-preview subdomains the same way.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "main": "./.output/server/index.mjs",
+  // Everything the editor needs is a static file under .output/public/editor/ (copied from
+  // public/editor/ by the build). Cloudflare answers those itself, without running the Worker,
+  // and refuses any single file over 25 MiB: scripts/lightcraft.mjs checks that before a build.
+  //
+  // One file of the release is over that limit: the editor's WebAssembly. It is stored as
+  // parts under /editor/_split/, and the Worker answers its address by sending the parts in
+  // order through this binding (server/worker.ts). That is the binding's only use.
+  // No KV, R2, D1 or other binding: the photos a visitor imports stay in their own browser.
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./.output/public/"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

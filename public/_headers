@@ -1,0 +1,35 @@
+# Headers for the editor's files (public/editor/, LightCraft's web release). Cloudflare answers a
+# static file without running the Worker, so these cannot be route rules: they have to be here.
+# The build adds Nuxt's own rules (its hashed files under /_nuxt/) after this.
+#
+# The rules follow upstream's hosting guide (public/editor/HOSTING.md, "Required server settings").
+# Most of it needs no rule on Cloudflare: `.wasm` is served as application/wasm, `.js` as
+# text/javascript and `.otf` as font/otf already, what is sent is compressed on the way, and a
+# file with no rule here is sent with `max-age=0, must-revalidate`. That last one is what the guide
+# asks for every file of the app: none of their names changes from one release to the next, so
+# nothing under /editor/ may be marked `immutable`, or an upgrade would leave a browser with the
+# old module, or old glue beside a new one. tests/release.test.mjs holds this file to that.
+# LightCraft does not use SharedArrayBuffer, so there are no Cross-Origin-Opener-Policy or
+# Cross-Origin-Embedder-Policy headers either.
+#
+# One file is not covered by this file at all: the editor's WebAssembly,
+# /editor/lightcraft_web_bg.wasm. It is too large to be a static file, so the Worker answers for
+# it and sets its headers itself (server/utils/editorSplit.ts). Cloudflare does not apply these
+# rules to what a Worker sends.
+#
+# No two rules below set the same header for the same file: Cloudflare would send both values,
+# joined with a comma.
+
+/editor/*
+  X-Content-Type-Options: nosniff
+
+# The notices have no file extension, so they would be offered as downloads. They are text, and
+# the About dialog links to them to be read. (The font licenses beside them are `.txt` already.)
+/editor/LICENSE-MIT
+  Content-Type: text/plain; charset=utf-8
+
+/editor/LICENSE-APACHE
+  Content-Type: text/plain; charset=utf-8
+
+/editor/NOTICE
+  Content-Type: text/plain; charset=utf-8
